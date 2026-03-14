@@ -1,42 +1,27 @@
-import express from 'express';
-import { redis } from './provider/client/redis.client.js';
-
+import express from "express";
+import { connectDB } from "./config/db.config.js";
+import router from "./router/index.js";
 
 const app = express();
 const port = 3000;
 
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-app.get('/', (req, res) => {
-  res.send('Hello, TypeScript Kalia!');
+app.get("/", (_req, res) => {
+  res.send("Hello, redis learning Server");
 });
 
+app.use("/api/v1", router);
 
-app.use("/redis-string", async (req, res) => {
-  await redis.set("server", "Hello, Redis!");
-  const value = await redis.get("server");
-  console.log(`Value redis-string: ${value}`);
+const startServer = async () => {
+  await connectDB();
+  app.listen(port, () => {
+    console.log(`Server is running at http://localhost:${port}`);
+  });
+};
 
-  redis.disconnect();
-
-  res.send("Value set in Redis");
-});
-
-app.use("/redis-hash", async (req, res) => {
-  await redis.hset("user:1", {
-    name: "Naeem Biswass Niloy",
-    email: "x@y.com",
-    company: "Rhx",
-    age: 25
-  })
-
-  const vaule = await redis.hgetall("user:1");
-  console.log(`Value redis-hash: ${JSON.stringify(vaule)}`)
-
-  redis.disconnect();
-
-  res.send("Hash set in Redis");
-});
-
-app.listen(port, () => {
-  console.log(`Server is running at http://localhost:${port}`);
+startServer().catch((error) => {
+  console.error("Unable to start server:", error);
+  process.exit(1);
 });

@@ -1,3 +1,3 @@
-import { Redis } from 'ioredis';
+import { redis } from "../../config/redis.config.js";
 
-export const redis = new Redis();
+export { redis };
